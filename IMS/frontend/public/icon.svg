@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="36" fill="#0b1120" />
+  <path d="M36 132 L76 92 L106 112 L156 56" fill="none" stroke="#38bdf8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="156" cy="56" r="10" fill="#34d399" />
+  <text x="96" y="168" text-anchor="middle" fill="#f1f5f9" font-family="Segoe UI, sans-serif" font-size="24" font-weight="700">IMS</text>
+</svg>

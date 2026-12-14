@@ -1,0 +1,63 @@
+"""MOD-02 Independent Financial Calculation Engine (Pure Decimal, Zero I/O)."""
+
+from ims.domain.calculation.core import (
+    FORMULA_VERSION,
+    DualCurrencyPnlResult,
+    LotComparisonResult,
+    calculate_average_cost,
+    calculate_buy_total_cost,
+    calculate_dual_currency_pnl,
+    calculate_gross_amount,
+    calculate_lot_comparison,
+    calculate_market_value,
+    calculate_price_change_pct,
+    calculate_price_spread,
+    calculate_realized_pnl,
+    calculate_sell_net_proceeds,
+    calculate_unrealized_pnl,
+    calculate_unrealized_return_pct,
+    estimate_tw_fee,
+    estimate_tw_tax,
+)
+from ims.domain.calculation.fifo import (
+    CostLedgerEntry,
+    FifoAllocationRecord,
+    FifoCalculationResult,
+    OversellError,
+    TaxLotState,
+    calculate_fifo,
+)
+from ims.domain.calculation.weighted_avg import (
+    WeightedAvgCalculationResult,
+    WeightedAvgStepRecord,
+    calculate_weighted_average,
+)
+
+__all__ = [
+    "FORMULA_VERSION",
+    "CostLedgerEntry",
+    "DualCurrencyPnlResult",
+    "FifoAllocationRecord",
+    "FifoCalculationResult",
+    "LotComparisonResult",
+    "OversellError",
+    "TaxLotState",
+    "WeightedAvgCalculationResult",
+    "WeightedAvgStepRecord",
+    "calculate_average_cost",
+    "calculate_buy_total_cost",
+    "calculate_dual_currency_pnl",
+    "calculate_fifo",
+    "calculate_gross_amount",
+    "calculate_lot_comparison",
+    "calculate_market_value",
+    "calculate_price_change_pct",
+    "calculate_price_spread",
+    "calculate_realized_pnl",
+    "calculate_sell_net_proceeds",
+    "calculate_unrealized_pnl",
+    "calculate_unrealized_return_pct",
+    "calculate_weighted_average",
+    "estimate_tw_fee",
+    "estimate_tw_tax",
+]

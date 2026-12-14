@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --washi: #faf8f5;
+    --washi-card: #ffffff;
+    --washi-muted: #f2efe9;
+    --sumi: #2b2b2b;
+    --sumi-light: #6b6863;
+    --ai: #2b4c65;
+    --ai-hover: #20394d;
+    --ai-soft: #edf2f6;
+    --matcha: #4a7c59;
+    --matcha-soft: #eef5f0;
+    --shu: #c84b31;
+    --shu-soft: #fbefec;
+    --line: #e6e1d8;
+  }
+
+  body {
+    background-color: var(--washi);
+    color: var(--sumi);
+    font-family: 'Noto Sans TC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-jp {
+  font-family: 'Noto Sans JP', 'Noto Sans TC', sans-serif;
+}
+
+.font-jp-serif {
+  font-family: 'Noto Serif JP', 'Noto Sans JP', serif;
+}
+
+/* Ruby (Furigana) styling */
+ruby {
+  ruby-position: over;
+}
+
+ruby rt {
+  font-size: 0.58em;
+  color: var(--sumi-light);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.furigana-hidden ruby rt {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 墨夜和風 Dark Mode overrides */
+.dark {
+  color-scheme: dark;
+  --washi: #181817;
+  --washi-card: #222220;
+  --washi-muted: #2c2b28;
+  --sumi: #eae6df;
+  --sumi-light: #a5a097;
+  --line: #36342f;
+}
+
+.dark.bg-\[\#faf8f5\],
+.dark .bg-\[\#faf8f5\] {
+  background-color: #181817;
+}
+
+.dark .bg-\[\#faf8f5\]\/95 {
+  background-color: rgba(24, 24, 23, 0.95);
+}
+
+.dark .bg-white {
+  background-color: #222220;
+}
+
+.dark .bg-white\/80 {
+  background-color: rgba(34, 34, 32, 0.85);
+}
+
+.dark .bg-\[\#f2efe9\] {
+  background-color: #2c2b28;
+}
+
+.dark .bg-\[\#edf2f6\] {
+  background-color: #233340;
+}
+
+.dark .bg-\[\#eef5f0\],
+.dark .bg-\[\#eef5f0\]\/60 {
+  background-color: rgba(74, 124, 89, 0.16);
+}
+
+.dark .bg-\[\#fbefec\],
+.dark .bg-\[\#fbefec\]\/60,
+.dark .bg-\[\#fbefec\]\/30 {
+  background-color: rgba(200, 75, 49, 0.16);
+}
+
+.dark .text-\[\#2b2b2b\] {
+  color: #eae6df;
+}
+
+.dark .text-\[\#6b6863\] {
+  color: #a5a097;
+}
+
+.dark .border-\[\#e6e1d8\],
+.dark .border-\[\#f2efe9\] {
+  border-color: #36342f;
+}
+
+.dark .hover\:bg-\[\#faf8f5\]:hover {
+  background-color: #2a2926;
+}
+
+.dark .hover\:bg-\[\#f2efe9\]:hover {
+  background-color: #2e2d29;
+}
+
+.dark .hover\:bg-white:hover {
+  background-color: #282825;
+}

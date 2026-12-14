@@ -1,0 +1,79 @@
+# ==========================================
+# Secrets, Credentials & Local Databases
+# ==========================================
+.env
+.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.session
+*.session-journal
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# OS & IDE
+# ==========================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# Logs & Temp
+# ==========================================
+logs/
+*.log
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ==========================================
+# Node / Web / Build Outputs
+# ==========================================
+node_modules/
+dist/
+build/
+
+# ==========================================
+# Project-Specific Exclusions
+# ==========================================
+# TelegramDownload: media downloads & compiled binary
+TelegramDownload/downloads/
+TelegramDownload/TelegramVideoDownloader.exe
+TelegramDownload/.favorites.json
+
+# Unity (Game/IronNomad)
+Game/IronNomad/[Ll]ibrary/
+Game/IronNomad/[Tt]emp/
+Game/IronNomad/[Oo]bj/
+Game/IronNomad/[Bb]uild/
+Game/IronNomad/[Bb]uilds/
+Game/IronNomad/[Ll]ogs/
+Game/IronNomad/[Uu]ser[Ss]ettings/
+Game/IronNomad/.vs/
+Game/IronNomad/*.csproj
+Game/IronNomad/*.sln
+Game/IronNomad/*.user

@@ -1,0 +1,12 @@
+.venv/
+.env
+.favorites.json
+*.db
+*.session
+*.session-journal
+downloads/
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec

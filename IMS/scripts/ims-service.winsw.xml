@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WinSW Windows Service Template for IMS Core (Free, Open-Source MIT).
+  SECURITY: Binds strictly to 127.0.0.1 and defaults to IMS_ENV=mock until user unlocks PHASE-12.
+  DO NOT install this service without explicit user authorization and Administrator review.
+-->
+<service>
+  <id>IMS-Core-Service</id>
+  <name>IMS Investment Monitor System (Read-Only)</name>
+  <description>個人投資即時監控暨智慧通知系統背景服務（唯讀監控、禁止自動下單、NT$0）</description>
+  <executable>%BASE%\backend\.venv\Scripts\uvicorn.exe</executable>
+  <arguments>ims.main:app --host 127.0.0.1 --port 8010</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+  <env name="IMS_ENV" value="mock" />
+  <env name="IMS_BIND_HOST" value="127.0.0.1" />
+  <env name="IMS_BIND_PORT" value="8010" />
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="10 sec" />
+  <onfailure action="restart" delay="30 sec" />
+  <onfailure action="restart" delay="60 sec" />
+  <log mode="roll-by-size-time">
+    <sizeThreshold>10240</sizeThreshold>
+    <pattern>yyyyMMdd</pattern>
+    <autoRollAtTime>00:00:00</autoRollAtTime>
+    <keepFiles>14</keepFiles>
+  </log>
+  <logpath>%BASE%\logs\service</logpath>
+</service>

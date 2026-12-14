@@ -1,0 +1,189 @@
+{
+  "source": "04_學習資源/英文",
+  "grammar": [
+    {
+      "id": "gram-01",
+      "category": "現在簡單式",
+      "rule": "主詞 + 動詞原形 (第三人稱加 s/es)",
+      "example": "I eat an apple. / He eats an apple.",
+      "note": "描述習慣、真理"
+    },
+    {
+      "id": "gram-02",
+      "category": "現在進行式",
+      "rule": "主詞 + be + V-ing",
+      "example": "She is reading a book.",
+      "note": "描述正在發生的動作"
+    },
+    {
+      "id": "gram-03",
+      "category": "過去簡單式",
+      "rule": "主詞 + 動詞過去式",
+      "example": "I went to school yesterday.",
+      "note": "描述過去發生的事"
+    },
+    {
+      "id": "gram-04",
+      "category": "過去進行式",
+      "rule": "主詞 + was/were + V-ing",
+      "example": "I was reading when he called.",
+      "note": "描述過去某時正在進行的動作"
+    },
+    {
+      "id": "gram-05",
+      "category": "未來式",
+      "rule": "主詞 + will + 動詞原形",
+      "example": "I will call you tomorrow.",
+      "note": "描述未來"
+    },
+    {
+      "id": "gram-06",
+      "category": "現在完成式",
+      "rule": "主詞 + have/has + 過去分詞",
+      "example": "I have finished my homework.",
+      "note": "描述從過去延續到現在"
+    },
+    {
+      "id": "gram-07",
+      "category": "過去完成式",
+      "rule": "主詞 + had + 過去分詞",
+      "example": "I had eaten before he arrived.",
+      "note": "描述在過去某時間之前已完成的動作"
+    },
+    {
+      "id": "gram-08",
+      "category": "被動語態",
+      "rule": "主詞 + be + 過去分詞",
+      "example": "The cake was eaten by Tom.",
+      "note": "強調動作的承受者"
+    },
+    {
+      "id": "gram-09",
+      "category": "條件句-第一型",
+      "rule": "if + 現在式, will + V",
+      "example": "If it rains, I will stay home.",
+      "note": "真實可能的未來條件"
+    },
+    {
+      "id": "gram-10",
+      "category": "條件句-第二型",
+      "rule": "if + 過去式, would + V",
+      "example": "If I were rich, I would travel.",
+      "note": "與現在事實相反的假設"
+    },
+    {
+      "id": "gram-11",
+      "category": "條件句-第三型",
+      "rule": "if + 過去完成式, would have + 過去分詞",
+      "example": "If I had studied, I would have passed.",
+      "note": "與過去事實相反的假設"
+    },
+    {
+      "id": "gram-12",
+      "category": "比較級",
+      "rule": "形容詞 + er / more + 形容詞",
+      "example": "She is taller than me.",
+      "note": "用於兩者比較"
+    },
+    {
+      "id": "gram-13",
+      "category": "最高級",
+      "rule": "the + 形容詞 + est / the most + 形容詞",
+      "example": "He is the tallest in the class.",
+      "note": "用於三者以上比較"
+    },
+    {
+      "id": "gram-14",
+      "category": "不定詞",
+      "rule": "to + 動詞原形",
+      "example": "I want to eat.",
+      "note": "表示目的或意圖"
+    },
+    {
+      "id": "gram-15",
+      "category": "動名詞",
+      "rule": "動詞 + ing",
+      "example": "I enjoy swimming.",
+      "note": "作主詞、受詞等"
+    },
+    {
+      "id": "gram-16",
+      "category": "直接/間接引語",
+      "rule": "直接:He said,I am happy., 間接: He said he was happy.",
+      "example": "轉述他人話語",
+      "note": ""
+    },
+    {
+      "id": "gram-17",
+      "category": "助動詞",
+      "rule": "can / may / must / should + V",
+      "example": "I can swim.",
+      "note": "表示能力、允許、義務、建議"
+    },
+    {
+      "id": "gram-18",
+      "category": "虛擬語氣",
+      "rule": "If + 過去式/過去完成式",
+      "example": "If I were you, I would take it.",
+      "note": "假設與事實相反"
+    }
+  ],
+  "partsOfSpeech": [
+    {
+      "id": "pos-01",
+      "name": "名詞 (Noun)",
+      "definition": "表示人、地點、事物或抽象概念的詞",
+      "examples": "teacher, school, apple, happiness",
+      "note": "可分可數與不可數名詞"
+    },
+    {
+      "id": "pos-02",
+      "name": "動詞 (Verb)",
+      "definition": "表示動作、存在或狀態的詞",
+      "examples": "run, eat, is, have",
+      "note": "可分及物與不及物動詞"
+    },
+    {
+      "id": "pos-03",
+      "name": "形容詞 (Adjective)",
+      "definition": "用來描述名詞或代詞的性質或狀態",
+      "examples": "happy, tall, beautiful, interesting",
+      "note": "可放在名詞前或連綴動詞後修飾名詞"
+    },
+    {
+      "id": "pos-04",
+      "name": "副詞 (Adverb)",
+      "definition": "用來描述動詞、形容詞或其他副詞",
+      "examples": "quickly, very, well, yesterday",
+      "note": "表示時間、地點、方式、程度等"
+    },
+    {
+      "id": "pos-05",
+      "name": "代詞 (Pronoun)",
+      "definition": "用來代替名詞的詞",
+      "examples": "he, she, it, they",
+      "note": "避免重複名詞"
+    },
+    {
+      "id": "pos-06",
+      "name": "介系詞 (Preposition)",
+      "definition": "表示名詞或代詞與句中其他詞的關係",
+      "examples": "in, on, at, with, from",
+      "note": "通常與名詞搭配形成介系詞片語"
+    },
+    {
+      "id": "pos-07",
+      "name": "連接詞 (Conjunction)",
+      "definition": "用來連接字、片語或子句",
+      "examples": "and, but, or, because",
+      "note": "可分為並列連接詞與從屬連接詞"
+    },
+    {
+      "id": "pos-08",
+      "name": "感嘆詞 (Interjection)",
+      "definition": "表示情感或反應的詞",
+      "examples": "wow, oh, ouch, hey",
+      "note": "通常單獨使用，不影響句子結構"
+    }
+  ]
+}

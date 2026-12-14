@@ -1,0 +1,18 @@
+{
+  "name": "IMS 個人投資即時監控暨智慧通知系統",
+  "short_name": "IMS 監控",
+  "description": "個人台美股及 ETF 唯讀即時監控、歷史成本比較與智慧通知 PWA（NT$0）",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

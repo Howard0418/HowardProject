@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telegram 影片下載管理介面</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--success); }
+    .dot.warn { background: var(--warning); }
+    .dot.err { background: var(--danger); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+    .field { flex: 1; min-width: 150px; margin-bottom: 12px; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s, opacity 0.15s;
+      color: #0f172a;
+      background: var(--primary);
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover:not(:disabled) { background: #334155; }
+    button.danger { background: var(--danger); color: #fff; }
+    button.danger:hover:not(:disabled) { background: #dc2626; }
+    button.sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    .channel-list {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0f172a;
+    }
+    .channel-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #1e293b;
+      cursor: pointer;
+    }
+    .channel-item:last-child { border-bottom: none; }
+    .channel-item:hover { background: #1e293b; }
+    .channel-item.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-left: 3px solid var(--primary);
+    }
+    .channel-name { font-weight: 600; font-size: 0.92rem; }
+    .channel-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .tag {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .tag.protected { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .tag.done { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+
+    .search-results-box {
+      max-height: 390px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #0f172a;
+    }
+    .video-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .video-row:last-child { border-bottom: none; }
+    .video-row:hover { background: #162033; }
+    .video-info { flex: 1; min-width: 0; }
+    .video-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .video-caption {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .video-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .progress-wrap {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar-bg {
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .bar-fill.green { background: var(--success); }
+
+    .log-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      height: 155px;
+      overflow-y: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    .folder-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #0f172a;
+      overflow: hidden;
+    }
+    .folder-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--panel-2);
+      gap: 10px;
+    }
+    .file-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+    .file-table th, .file-table td {
+      text-align: left;
+      padding: 8px 12px;
+      border-top: 1px solid #1e293b;
+    }
+    .file-table th { color: var(--muted); font-weight: 500; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid var(--primary);
+      color: var(--text);
+      font-size: 0.88rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      z-index: 99;
+    }
+    .radio-group {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .star-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+    }
+    .star-btn.fav {
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.12);
+    }
+    .queue-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      max-height: 110px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+    }
+    .queue-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .queue-item:last-child { border-bottom: none; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 20px;
+    }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 900px;
+      width: 100%;
+      padding: 16px;
+    }
+    .modal-box video {
+      width: 100%;
+      max-height: 72vh;
+      border-radius: 8px;
+      background: #000;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Telegram 影片搜尋與下載管理介面</h1>
+        <p>依關鍵字搜尋私人頻道 / 群組中的影片並勾選下載，也支援整頻道批次下載</p>
+      </div>
+      <div class="status-bar">
+        <span class="badge"><span id="dot-config" class="dot"></span><span id="txt-config">檢查設定中...</span></span>
+        <span class="badge"><span id="dot-auth" class="dot"></span><span id="txt-auth">檢查登入中...</span></span>
+        <button class="secondary sm" onclick="toggleConfigPanel()">API 設定</button>
+      </div>
+    </header>
+
+    <!-- API 設定面板 -->
+    <section id="panel-config" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">Telegram API 設定 (.env)</h2>
+        <span style="font-size:0.82rem;color:var(--muted)">請至 <a href="https://my.telegram.org" target="_blank" style="color:var(--primary)">my.telegram.org</a> 取得憑證</span>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>TG_API_ID（純數字）</label>
+          <input type="text" id="cfg-api-id" placeholder="例如 12345678" />
+        </div>
+        <div class="field">
+          <label>TG_API_HASH</label>
+          <input type="text" id="cfg-api-hash" placeholder="貼上 32 碼 API Hash" />
+        </div>
+        <div class="field">
+          <label>下載資料夾</label>
+          <input type="text" id="cfg-dir" value="downloads" />
+        </div>
+        <div class="field" style="max-width:140px">
+          <label>下載間隔 (秒)</label>
+          <input type="number" id="cfg-delay" step="0.5" min="0" value="1.5" />
+        </div>
+        <div class="field" style="max-width:210px">
+          <label>下載自動分類模式</label>
+          <select id="cfg-classify">
+            <option value="channel">依頻道資料夾</option>
+            <option value="channel_month">依頻道 / 年月</option>
+            <option value="hashtag">依頻道 / #標籤</option>
+            <option value="rule">依自訂關鍵字規則</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button onclick="saveConfig()">儲存設定</button>
+        <button class="secondary" onclick="toggleConfigPanel(false)">關閉</button>
+      </div>
+    </section>
+
+    <!-- 登入面板 -->
+    <section id="panel-login" class="card hidden">
+      <div class="card-header">
+        <h2 class="card-title">登入 Telegram 帳號</h2>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>手機號碼（含國碼，例如 +886912345678）</label>
+          <input type="text" id="login-phone" placeholder="+886912345678" />
+        </div>
+        <div style="margin-bottom:12px">
+          <button onclick="sendCode()">發送驗證碼</button>
+        </div>
+      </div>
+      <div id="verify-box" class="row hidden">
+        <div class="field">
+          <label>Telegram 收到的驗證碼</label>
+          <input type="text" id="login-code" placeholder="輸入 5 位數驗證碼" />
+        </div>
+        <div id="password-field" class="field hidden">
+          <label>兩步驟驗證密碼 (2FA)</label>
+          <input type="password" id="login-password" placeholder="輸入 2FA 密碼" />
+        </div>
+        <div style="margin-bottom:12px">
+          <button onclick="verifyCode()">確認登入</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主工作區 -->
+    <div id="main-workspace" class="hidden">
+      <!-- 本機索引與自動分類規則 -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">全頻道本機索引（讓全部搜尋變秒搜）</h2>
+            <div id="index-stats-text" style="font-size:0.82rem;color:var(--muted);margin-top:3px">載入索引統計中...</div>
+          </div>
+          <div class="row">
+            <button id="btn-sync-all-idx" class="sm" onclick="syncIndex('all')">建立 / 更新全頻道索引</button>
+            <button id="btn-sync-fav-idx" class="secondary sm" onclick="syncIndex('favorites')">更新常用頻道索引</button>
+            <button class="secondary sm" onclick="toggleRulesPanel()">分類規則設定</button>
+            <button class="secondary sm" onclick="toggleAdPanel()">廣告過濾設定</button>
+            <button class="secondary sm" onclick="toggleWatchlistPanel()">關注通知 (<span id="watchlist-hit-count">0</span>)</button>
+            <button class="danger sm" onclick="clearIndex()">清空索引</button>
+          </div>
+        </div>
+        <div id="index-progress-text" class="hidden" style="font-size:0.84rem;color:var(--primary)"></div>
+
+        <div id="panel-watchlist" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:0.86rem;color:var(--muted)">只通知、不自動下載（每 15 分鐘自動掃描常用頻道，命中關鍵字才通知你決定是否下載）</span>
+            <div class="row">
+              <button class="sm" onclick="checkWatchlistNow()">立即檢查常用頻道</button>
+              <button class="secondary sm" onclick="clearWatchlistHits()">全部標記已讀</button>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>關注關鍵字（繁簡通用）</label>
+              <input type="text" id="wl-keyword" placeholder="例如：Python、第1集、精華..." />
+            </div>
+            <div class="field" style="max-width:140px">
+              <label>最短時長 (秒)</label>
+              <input type="number" id="wl-min-dur" value="0" min="0" />
+            </div>
+            <div style="margin-bottom:12px">
+              <button class="sm" onclick="addWatchlistRule()">新增關注</button>
+            </div>
+          </div>
+          <div id="wl-rules-list" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
+          <div id="wl-hits-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:#0f172a"></div>
+        </div>
+
+        <div id="panel-ad-filter" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div class="row" style="margin-bottom:10px;align-items:center">
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="ad-enabled" checked onchange="saveAdSettings()" /> 啟用自動過濾廣告（搜尋與下載時自動跳過）
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="ad-url-btn" checked onchange="saveAdSettings()" /> 過濾附帶外部連結按鈕的推廣影片
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--text)">
+              略過小於
+              <input type="number" id="ad-min-dur" value="0" min="0" style="width:72px;padding:4px 8px" onchange="saveAdSettings()" />
+              秒短片（0=不限）
+            </label>
+          </div>
+          <div class="row">
+            <div class="field" style="max-width:340px">
+              <label>新增排除廣告關鍵字（繁簡通用，貼文或檔名命中即跳過）</label>
+              <input type="text" id="ad-new-keyword" placeholder="例如：t.me/、加群、澳門..." onkeydown="if(event.key==='Enter') addAdKeyword()" />
+            </div>
+            <div style="margin-bottom:12px">
+              <button class="sm" onclick="addAdKeyword()">新增排除詞</button>
+            </div>
+          </div>
+          <div id="ad-keywords-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+
+        <div id="panel-rules" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+          <div class="row">
+            <div class="field">
+              <label>關鍵字（比對貼文與檔名，繁簡通用）</label>
+              <input type="text" id="rule-keyword" placeholder="例如：Python、#教學、健身" />
+            </div>
+            <div class="field">
+              <label>歸檔分類資料夾名稱</label>
+              <input type="text" id="rule-category" placeholder="例如：程式教學" />
+            </div>
+            <div style="margin-bottom:12px">
+              <button class="sm" onclick="addRule()">新增規則</button>
+            </div>
+          </div>
+          <div id="rules-list" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </section>
+
+      <!-- 搜尋影片並勾選下載 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">進階影片搜尋與篩選</h2>
+          <span style="font-size:0.82rem;color:var(--muted)">支援貼文完整內文、檔名、繁簡互搜、時長與大小篩選，自動標記疑似重複影片</span>
+        </div>
+        <div class="row">
+          <div class="field" style="max-width:190px">
+            <label>搜尋來源</label>
+            <select id="search-source">
+              <option value="index">本機索引秒搜（推薦）</option>
+              <option value="telegram">Telegram 即時搜尋</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:240px">
+            <label>搜尋範圍（僅列可下載頻道）</label>
+            <select id="search-scope">
+              <option value="">全部可下載頻道 / 群組</option>
+              <option value="__favorites__">★ 僅搜尋常用頻道</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>關鍵字（空白分隔多詞，可搜貼文或檔名）</label>
+            <input type="text" id="video-query" placeholder="例如：Python 教學、EP01..." onkeydown="if(event.key==='Enter') searchVideos()" />
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <button id="btn-search-videos" onclick="searchVideos()">搜尋影片</button>
+            <button class="secondary" onclick="clearSearch()">一鍵清空</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field" style="max-width:180px">
+            <label>#標籤篩選</label>
+            <select id="filter-hashtag">
+              <option value="">不限標籤</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:120px">
+            <label>最短時長 (秒)</label>
+            <input type="number" id="filter-min-dur" placeholder="0" min="0" />
+          </div>
+          <div class="field" style="max-width:120px">
+            <label>最小檔案 (MB)</label>
+            <input type="number" id="filter-min-mb" placeholder="0" min="0" />
+          </div>
+          <div class="field" style="max-width:160px">
+            <label>排序方式</label>
+            <select id="filter-sort">
+              <option value="date_desc">發布時間 (新→舊)</option>
+              <option value="size_desc">檔案大小 (大→小)</option>
+              <option value="duration_desc">影片時長 (長→短)</option>
+            </select>
+          </div>
+          <div class="field" style="max-width:95px">
+            <label>上限筆數</label>
+            <input type="number" id="video-search-limit" value="80" min="1" max="200" />
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--text);font-size:0.84rem;cursor:pointer">
+              <input type="checkbox" id="filter-ads" checked /> 過濾廣告/推廣
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--text);font-size:0.84rem;cursor:pointer">
+              <input type="checkbox" id="filter-undownloaded" /> 只看未下載
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--text);font-size:0.84rem;cursor:pointer">
+              <input type="checkbox" id="search-include-docs" checked /> 含影片檔案
+            </label>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+          <div style="font-size:0.86rem;color:var(--muted)" id="search-summary">尚未搜尋</div>
+          <div class="row">
+            <button class="secondary sm" onclick="selectAllVideos(true)">全選可下載</button>
+            <button class="secondary sm" onclick="selectAllVideos(false)">取消全選</button>
+            <label style="display:inline-flex;align-items:center;gap:5px;margin:0;color:var(--text);font-size:0.84rem;cursor:pointer">
+              <input type="checkbox" id="sel-force" /> 強制重載
+            </label>
+            <button id="btn-download-selected" class="sm" onclick="downloadSelected()" disabled>下載勾選影片 (0)</button>
+          </div>
+        </div>
+
+        <div id="search-results" class="search-results-box">
+          <div style="padding:20px;color:var(--muted);text-align:center">輸入關鍵字或選擇頻道後點擊「搜尋影片」</div>
+        </div>
+      </section>
+
+      <!-- 貼連結直接下載 / 加入頻道 -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">貼連結直接下載 / 加入頻道</h2>
+          <span style="font-size:0.82rem;color:var(--muted)">支援貼上影片訊息連結直接下載，或貼邀請連結 / @username 加入頻道</span>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>貼上 Telegram 連結或 @username（如 t.me/頻道/123、t.me/+邀請碼、@channel）</label>
+            <input type="text" id="direct-link-input" placeholder="https://t.me/..." />
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <button class="sm" onclick="downloadByLink()">下載此連結影片</button>
+            <button class="secondary sm" onclick="joinTarget(document.getElementById('direct-link-input').value)">加入頻道 / 群組</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <!-- 左：頻道清單與整頻道批次下載 -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">已加入的頻道 / 群組（整頻道下載）</h2>
+            <div class="row">
+              <input type="number" id="fav-sync-limit" value="20" min="1" max="200" style="width:68px;padding:4px 8px;font-size:0.8rem" title="每個常用頻道最多同步最新幾支" />
+              <button class="sm" onclick="syncFavorites()">同步常用頻道</button>
+              <button class="secondary sm" onclick="loadDialogs()">重新整理</button>
+            </div>
+          </div>
+          <div class="field">
+            <input type="text" id="search-input" placeholder="過濾頻道名稱..." oninput="renderDialogs()" />
+          </div>
+          <div id="channel-list" class="channel-list" style="margin-bottom:12px">
+            <div style="padding:18px;color:var(--muted);text-align:center">載入中...</div>
+          </div>
+
+          <div style="font-size:0.88rem;margin-bottom:8px">
+            已選頻道：<strong id="selected-channel-name" style="color:var(--primary)">尚未選擇</strong>
+          </div>
+          <div class="radio-group">
+            <label><input type="radio" name="dl-mode" value="all" checked onchange="toggleLimitInput()" /> 全部未下載</label>
+            <label><input type="radio" name="dl-mode" value="limit" onchange="toggleLimitInput()" /> 最新 N 支</label>
+            <input type="number" id="dl-limit" value="10" min="1" style="width:80px" disabled />
+            <label><input type="checkbox" id="dl-force" /> 強制重載</label>
+          </div>
+          <button id="btn-start" onclick="startDownload()" disabled>整頻道開始下載</button>
+        </section>
+
+        <!-- 右：即時下載進度與日誌 -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">下載進度與日誌</h2>
+            <div class="row">
+              <span id="job-phase" class="tag">待命中</span>
+              <button id="btn-stop" class="danger sm" onclick="stopDownload()" disabled>停止任務</button>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>整體進度</span>
+              <span id="overall-text">0 / 0</span>
+            </div>
+            <div class="bar-bg"><div id="overall-bar" class="bar-fill green"></div></div>
+
+            <div class="progress-label">
+              <span id="current-file-text">尚無進行中檔案</span>
+              <span id="current-bytes-text">0%</span>
+            </div>
+            <div class="bar-bg" style="margin-bottom:0"><div id="file-bar" class="bar-fill"></div></div>
+          </div>
+
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label style="margin:0">等待佇列 (<span id="queue-count">0</span>)</label>
+            <button class="secondary sm" onclick="clearQueue()">清空佇列</button>
+          </div>
+          <div id="queue-box" class="queue-box">
+            <div style="color:var(--muted)">目前沒有排隊中的任務</div>
+          </div>
+
+          <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+            <label style="margin:0">執行日誌</label>
+            <button class="secondary sm" onclick="clearLogs()">清空日誌</button>
+          </div>
+          <div id="log-box" class="log-box">等待操作...</div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 已下載檔案管理 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">已下載檔案管理</h2>
+        <div class="row">
+          <input type="text" id="downloads-filter" placeholder="過濾已下載檔名..." oninput="renderDownloads()" style="width:200px;padding:5px 10px;font-size:0.84rem" />
+          <button class="secondary sm" onclick="selectAllDownloaded(true)">全選</button>
+          <button class="secondary sm" onclick="selectAllDownloaded(false)">取消</button>
+          <button id="btn-batch-move" class="secondary sm" onclick="batchMoveFiles()" disabled>批次移動 (0)</button>
+          <button id="btn-batch-del" class="danger sm" onclick="batchDeleteFiles()" disabled>批次刪除 (0)</button>
+          <button class="danger sm" onclick="clearHistory('')">清除全部下載歷史</button>
+          <button class="secondary sm" onclick="openFolder('')">開啟下載根目錄</button>
+          <button class="secondary sm" onclick="loadDownloads()">重新整理</button>
+        </div>
+      </div>
+      <div id="downloads-root-label" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px"></div>
+      <div id="downloads-container">
+        <div style="color:var(--muted);font-size:0.9rem">載入中...</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 影片預覽播放器 Modal -->
+  <div id="video-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeVideoModal()">
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <strong id="modal-video-title" style="font-size:0.95rem;word-break:break-all">影片預覽</strong>
+        <button class="secondary sm" onclick="closeVideoModal()">關閉 (ESC)</button>
+      </div>
+      <video id="modal-video-player" controls autoplay></video>
+    </div>
+  </div>
+
+  <!-- 自訂確認視窗 Modal（相容桌面 WebView） -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px">
+      <h3 id="confirm-modal-title" style="margin:0 0 8px;font-size:1.02rem">確認操作</h3>
+      <p id="confirm-modal-msg" style="margin:0 0 16px;font-size:0.9rem;color:#cbd5e1"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button id="confirm-modal-cancel" class="secondary sm">取消</button>
+        <button id="confirm-modal-ok" class="danger sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂輸入視窗 Modal（相容桌面 WebView） -->
+  <div id="prompt-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:460px">
+      <h3 id="prompt-modal-title" style="margin:0 0 10px;font-size:1.02rem">請輸入</h3>
+      <div class="field" style="margin-bottom:14px">
+        <input type="text" id="prompt-modal-input" />
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button id="prompt-modal-cancel" class="secondary sm">取消</button>
+        <button id="prompt-modal-ok" class="sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allDialogs = [];
+    let selectedChannel = null;
+    let searchedVideos = [];
+    let selectedVideoKeys = new Set();
+    let isJobRunning = false;
+    let wasRunning = false;
+
+    function showConfirmModal(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("confirm-modal");
+        document.getElementById("confirm-modal-title").textContent = title;
+        document.getElementById("confirm-modal-msg").textContent = message;
+        modal.classList.remove("hidden");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+        const okBtn = document.getElementById("confirm-modal-ok");
+        const cancelBtn = document.getElementById("confirm-modal-cancel");
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        modal.onclick = (e) => { if (e.target === modal) cleanup(false); };
+      });
+    }
+
+    function showPromptModal(title, defaultValue = "") {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("prompt-modal");
+        const input = document.getElementById("prompt-modal-input");
+        document.getElementById("prompt-modal-title").textContent = title;
+        input.value = defaultValue;
+        modal.classList.remove("hidden");
+        setTimeout(() => input.focus(), 20);
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          input.onkeydown = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+        const okBtn = document.getElementById("prompt-modal-ok");
+        const cancelBtn = document.getElementById("prompt-modal-cancel");
+        okBtn.onclick = () => cleanup(input.value);
+        cancelBtn.onclick = () => cleanup(null);
+        input.onkeydown = (e) => { if (e.key === "Enter") cleanup(input.value); };
+        modal.onclick = (e) => { if (e.target === modal) cleanup(null); };
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "0 B";
+      const units = ["B", "KB", "MB", "GB"];
+      let idx = 0;
+      let val = bytes;
+      while (val >= 1024 && idx < units.length - 1) {
+        val /= 1024;
+        idx++;
+      }
+      return `${val.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+    }
+
+    function formatDuration(sec) {
+      if (!sec) return "";
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function toggleConfigPanel(forceState) {
+      const el = document.getElementById("panel-config");
+      if (typeof forceState === "boolean") {
+        el.classList.toggle("hidden", !forceState);
+      } else {
+        el.classList.toggle("hidden");
+      }
+    }
+
+    function toggleLimitInput() {
+      const mode = document.querySelector('input[name="dl-mode"]:checked').value;
+      document.getElementById("dl-limit").disabled = (mode !== "limit");
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || `請求失敗 (${res.status})`);
+      }
+      return data;
+    }
+
+    async function refreshStatus() {
+      try {
+        const data = await api("/api/status");
+        const cfg = data.config;
+        const auth = data.auth;
+        const job = data.job;
+
+        const dotCfg = document.getElementById("dot-config");
+        const txtCfg = document.getElementById("txt-config");
+        if (cfg.configured) {
+          dotCfg.className = "dot ok";
+          txtCfg.textContent = "API 已設定";
+        } else {
+          dotCfg.className = "dot warn";
+          txtCfg.textContent = "未設定 API";
+          toggleConfigPanel(true);
+        }
+
+        if (!document.getElementById("cfg-api-id").value && cfg.api_id) {
+          document.getElementById("cfg-api-id").value = cfg.api_id;
+          document.getElementById("cfg-dir").value = cfg.download_dir;
+          document.getElementById("cfg-delay").value = cfg.download_delay;
+          if (cfg.classify_mode) {
+            document.getElementById("cfg-classify").value = cfg.classify_mode;
+          }
+        }
+
+        const dotAuth = document.getElementById("dot-auth");
+        const txtAuth = document.getElementById("txt-auth");
+        const loginPanel = document.getElementById("panel-login");
+        const workspace = document.getElementById("main-workspace");
+
+        if (auth.authorized) {
+          dotAuth.className = "dot ok";
+          txtAuth.textContent = `已登入：${auth.user?.name || ""}`;
+          loginPanel.classList.add("hidden");
+          workspace.classList.remove("hidden");
+          if (allDialogs.length === 0) {
+            loadDialogs();
+            loadIndexStats();
+            loadRules();
+            loadAdFilter();
+            loadWatchlist();
+          }
+        } else {
+          dotAuth.className = cfg.configured ? "dot warn" : "dot err";
+          txtAuth.textContent = "尚未登入";
+          workspace.classList.add("hidden");
+          loginPanel.classList.toggle("hidden", !cfg.configured);
+        }
+
+        updateJobUI(job, data.queue || []);
+        updateIndexJobUI(data.index_job || {});
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function updateJobUI(job, queue = []) {
+      isJobRunning = !!job.running;
+      const phaseMap = {
+        idle: "待命中",
+        scanning: "掃描訊息中",
+        downloading: "下載中",
+        done: "已完成",
+        stopped: "已停止",
+        error: "發生錯誤",
+      };
+      document.getElementById("job-phase").textContent = phaseMap[job.phase] || job.phase;
+      document.getElementById("btn-start").disabled = !selectedChannel || selectedChannel.noforwards;
+      document.getElementById("btn-start").textContent = job.running ? "加入下載佇列" : "整頻道開始下載";
+      document.getElementById("btn-stop").disabled = !job.running;
+      updateSelectedButton();
+      renderQueue(queue);
+
+      const totalV = job.total_videos || 0;
+      const doneV = job.completed_videos || 0;
+      const overallPct = totalV > 0 ? Math.round((doneV / totalV) * 100) : 0;
+      document.getElementById("overall-text").textContent = `${doneV} / ${totalV} (${overallPct}%)`;
+      document.getElementById("overall-bar").style.width = `${overallPct}%`;
+
+      const curB = job.current_bytes || 0;
+      const totB = job.total_bytes || 0;
+      const speedBps = job.speed_bps || 0;
+      const etaSec = job.eta_seconds || 0;
+      const filePct = totB > 0 ? Math.round((curB / totB) * 100) : 0;
+      const speedTxt = speedBps > 0 ? ` · ${(speedBps / (1024 * 1024)).toFixed(1)} MB/s` : "";
+      const etaTxt = etaSec > 0 ? ` · 剩 ${Math.floor(etaSec / 60)}:${String(etaSec % 60).padStart(2, "0")}` : "";
+      document.getElementById("current-file-text").textContent = job.current_file || "尚無進行中檔案";
+      document.getElementById("current-bytes-text").textContent =
+        totB > 0 ? `${formatBytes(curB)} / ${formatBytes(totB)} (${filePct}%${speedTxt}${etaTxt})` : "0%";
+      document.getElementById("file-bar").style.width = `${filePct}%`;
+
+      if (job.logs && job.logs.length > 0) {
+        const logBox = document.getElementById("log-box");
+        const atBottom = logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight < 30;
+        logBox.textContent = job.logs.join("\n");
+        if (atBottom) logBox.scrollTop = logBox.scrollHeight;
+      } else if (job.logs && job.logs.length === 0) {
+        document.getElementById("log-box").textContent = "等待操作...";
+      }
+
+      if (wasRunning && !job.running) {
+        loadDownloads();
+      }
+      wasRunning = job.running;
+    }
+
+    async function saveConfig() {
+      try {
+        await api("/api/config", {
+          method: "POST",
+          body: JSON.stringify({
+            api_id: document.getElementById("cfg-api-id").value,
+            api_hash: document.getElementById("cfg-api-hash").value,
+            download_dir: document.getElementById("cfg-dir").value,
+            download_delay: parseFloat(document.getElementById("cfg-delay").value || "1.5"),
+            classify_mode: document.getElementById("cfg-classify").value,
+          }),
+        });
+        showToast("API 設定已儲存！");
+        toggleConfigPanel(false);
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function sendCode() {
+      try {
+        const phone = document.getElementById("login-phone").value;
+        const res = await api("/api/auth/send-code", {
+          method: "POST",
+          body: JSON.stringify({ phone }),
+        });
+        if (res.status === "already_authorized") {
+          await refreshStatus();
+          return;
+        }
+        document.getElementById("verify-box").classList.remove("hidden");
+        showToast("驗證碼已發送至你的 Telegram！");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function verifyCode() {
+      try {
+        const code = document.getElementById("login-code").value;
+        const password = document.getElementById("login-password").value;
+        const res = await api("/api/auth/verify", {
+          method: "POST",
+          body: JSON.stringify({ code, password }),
+        });
+        if (res.status === "password_required") {
+          document.getElementById("password-field").classList.remove("hidden");
+          showToast("請輸入兩步驟驗證密碼 (2FA)");
+          return;
+        }
+        showToast("登入成功！");
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadDialogs() {
+      try {
+        const data = await api("/api/dialogs");
+        allDialogs = data.items || [];
+        populateScopeSelect();
+        renderDialogs();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function populateScopeSelect() {
+      const sel = document.getElementById("search-scope");
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">全部可下載頻道 / 群組</option><option value="__favorites__">★ 僅搜尋常用頻道</option>';
+      for (const d of allDialogs) {
+        if (d.noforwards) continue;
+        const opt = document.createElement("option");
+        opt.value = String(d.id);
+        opt.textContent = `${d.favorite ? "★ " : ""}${d.name} (${d.kind})`;
+        sel.appendChild(opt);
+      }
+      sel.value = prev;
+    }
+
+    function renderDialogs() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const list = allDialogs.filter(d => !q || d.name.toLowerCase().includes(q));
+      const container = document.getElementById("channel-list");
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="padding:18px;color:var(--muted);text-align:center">找不到符合的頻道或群組</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      for (const d of list) {
+        const item = document.createElement("div");
+        item.className = "channel-item" + (selectedChannel?.id === d.id ? " active" : "");
+        item.onclick = () => {
+          selectedChannel = d;
+          document.getElementById("selected-channel-name").textContent =
+            d.noforwards ? `${d.name}（此頻道禁止儲存內容）` : d.name;
+          if (!d.noforwards) {
+            document.getElementById("search-scope").value = String(d.id);
+          }
+          renderDialogs();
+          refreshStatus();
+        };
+
+        const left = document.createElement("div");
+        left.innerHTML = `
+          <div class="channel-name">${escapeHtml(d.name)}</div>
+          <div class="channel-meta">${d.kind} · ID: ${d.id} · 已下載紀錄 ${d.downloaded_count} 支</div>
+        `;
+
+        const right = document.createElement("div");
+        right.className = "row";
+        right.style.gap = "6px";
+
+        const starBtn = document.createElement("button");
+        starBtn.className = "star-btn" + (d.favorite ? " fav" : "");
+        starBtn.textContent = d.favorite ? "★" : "☆";
+        starBtn.title = d.favorite ? "取消常用" : "加入常用頻道";
+        starBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleFavorite(d.id);
+        };
+
+        const tag = document.createElement("span");
+        if (d.noforwards) {
+          tag.className = "tag protected";
+          tag.textContent = "禁止儲存";
+        } else {
+          tag.className = "tag";
+          tag.textContent = d.kind;
+        }
+
+        right.appendChild(starBtn);
+        right.appendChild(tag);
+
+        item.appendChild(left);
+        item.appendChild(right);
+        container.appendChild(item);
+      }
+    }
+
+    async function toggleFavorite(channelId) {
+      try {
+        const res = await api("/api/favorites/toggle", {
+          method: "POST",
+          body: JSON.stringify({ channel_id: channelId }),
+        });
+        showToast(res.favorite ? "已釘選為常用頻道" : "已取消常用頻道");
+        await loadDialogs();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function syncFavorites() {
+      const limit = parseInt(document.getElementById("fav-sync-limit").value || "20", 10);
+      try {
+        const res = await api("/api/favorites/sync", {
+          method: "POST",
+          body: JSON.stringify({ limit_per_channel: Math.max(1, limit), force: false }),
+        });
+        showToast(res.queued ? `已加入佇列（第 ${res.position} 順位）` : "已開始同步常用頻道最新影片");
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderQueue(queue) {
+      document.getElementById("queue-count").textContent = String(queue.length);
+      const box = document.getElementById("queue-box");
+      if (!queue || queue.length === 0) {
+        box.innerHTML = '<div style="color:var(--muted)">目前沒有排隊中的任務</div>';
+        return;
+      }
+      box.innerHTML = "";
+      for (const q of queue) {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        row.innerHTML = `<span>${escapeHtml(q.label)}</span>`;
+        const btn = document.createElement("button");
+        btn.className = "secondary sm";
+        btn.textContent = "移除";
+        btn.onclick = () => removeQueueItem(q.id);
+        row.appendChild(btn);
+        box.appendChild(row);
+      }
+    }
+
+    async function removeQueueItem(taskId) {
+      try {
+        await api("/api/queue/remove", {
+          method: "POST",
+          body: JSON.stringify({ task_id: taskId }),
+        });
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function clearQueue() {
+      try {
+        const res = await api("/api/queue/clear", { method: "POST" });
+        showToast(`已清空 ${res.cleared} 個排隊任務`);
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function videoKey(v) {
+      return `${v.channel_id}:${v.message_id}`;
+    }
+
+    function updateSelectedButton() {
+      const btn = document.getElementById("btn-download-selected");
+      const count = selectedVideoKeys.size;
+      btn.textContent = isJobRunning ? `加入佇列 (${count})` : `下載勾選影片 (${count})`;
+      btn.disabled = count === 0;
+    }
+
+    let wasIndexRunning = false;
+
+    function updateIndexJobUI(ij) {
+      const running = !!ij.running;
+      document.getElementById("btn-sync-all-idx").disabled = running;
+      document.getElementById("btn-sync-fav-idx").disabled = running;
+      const prog = document.getElementById("index-progress-text");
+      if (running) {
+        prog.classList.remove("hidden");
+        prog.textContent = `正在索引：${ij.current_channel || "準備中"} (${ij.done_channels || 0}/${ij.total_channels || 0} 頻道，已寫入 ${ij.indexed_videos || 0} 支影片)`;
+      } else {
+        prog.classList.add("hidden");
+      }
+      if (wasIndexRunning && !running) {
+        loadIndexStats();
+      }
+      wasIndexRunning = running;
+    }
+
+    async function loadIndexStats() {
+      try {
+        const s = await api("/api/index/stats");
+        const last = s.last_updated ? ` · 最後更新 ${s.last_updated}` : "";
+        document.getElementById("index-stats-text").textContent =
+          `已索引 ${s.total_channels} 個頻道 / 共 ${s.total_videos} 支影片${last}`;
+
+        const tagSel = document.getElementById("filter-hashtag");
+        const prev = tagSel.value;
+        tagSel.innerHTML = '<option value="">不限標籤</option>';
+        for (const item of s.top_hashtags || []) {
+          const opt = document.createElement("option");
+          opt.value = item.tag;
+          opt.textContent = `#${item.tag} (${item.count})`;
+          tagSel.appendChild(opt);
+        }
+        tagSel.value = prev;
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function syncIndex(scope) {
+      try {
+        await api("/api/index/sync", {
+          method: "POST",
+          body: JSON.stringify({
+            scope,
+            max_per_channel: 300,
+            include_docs: document.getElementById("search-include-docs").checked,
+          }),
+        });
+        showToast("已開始背景更新本機索引...");
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function clearIndex() {
+      const ok = await showConfirmModal(
+        "清空本機索引",
+        "確定要清空本機影片索引嗎？（不會刪除已下載的影片檔案）"
+      );
+      if (!ok) return;
+      try {
+        await api("/api/index/clear", { method: "POST" });
+        showToast("已清空本機索引");
+        await loadIndexStats();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function toggleRulesPanel() {
+      document.getElementById("panel-rules").classList.toggle("hidden");
+    }
+
+    async function loadRules() {
+      try {
+        const data = await api("/api/rules");
+        const box = document.getElementById("rules-list");
+        const items = data.items || [];
+        if (items.length === 0) {
+          box.innerHTML = '<span style="font-size:0.82rem;color:var(--muted)">尚未設定自訂分類規則（可於右上「API 設定」切換為依自訂規則分類）</span>';
+          return;
+        }
+        box.innerHTML = "";
+        for (const r of items) {
+          const chip = document.createElement("span");
+          chip.className = "badge";
+          chip.innerHTML = `<span>${escapeHtml(r.keyword)} → <strong>${escapeHtml(r.category)}</strong></span>`;
+          const del = document.createElement("button");
+          del.className = "danger sm";
+          del.style.padding = "1px 6px";
+          del.textContent = "×";
+          del.onclick = () => deleteRule(r.id);
+          chip.appendChild(del);
+          box.appendChild(chip);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function addRule() {
+      const keyword = document.getElementById("rule-keyword").value.trim();
+      const category = document.getElementById("rule-category").value.trim();
+      try {
+        await api("/api/rules", {
+          method: "POST",
+          body: JSON.stringify({ keyword, category }),
+        });
+        document.getElementById("rule-keyword").value = "";
+        document.getElementById("rule-category").value = "";
+        showToast("已新增分類規則");
+        await loadRules();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteRule(ruleId) {
+      try {
+        await api(`/api/rules/${ruleId}`, { method: "DELETE" });
+        await loadRules();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function toggleAdPanel() {
+      document.getElementById("panel-ad-filter").classList.toggle("hidden");
+    }
+
+    async function loadAdFilter() {
+      try {
+        const cfg = await api("/api/ad-filter");
+        document.getElementById("ad-enabled").checked = !!cfg.enabled;
+        document.getElementById("ad-url-btn").checked = !!cfg.filter_url_buttons;
+        document.getElementById("ad-min-dur").value = String(cfg.min_duration || 0);
+        document.getElementById("filter-ads").checked = !!cfg.enabled;
+
+        const box = document.getElementById("ad-keywords-list");
+        const kws = cfg.keywords || [];
+        if (kws.length === 0) {
+          box.innerHTML = '<span style="font-size:0.82rem;color:var(--muted)">尚無排除關鍵字</span>';
+          return;
+        }
+        box.innerHTML = "";
+        for (const k of kws) {
+          const chip = document.createElement("span");
+          chip.className = "badge";
+          chip.innerHTML = `<span>${escapeHtml(k.keyword)}</span>`;
+          const del = document.createElement("button");
+          del.className = "danger sm";
+          del.style.padding = "1px 6px";
+          del.textContent = "×";
+          del.onclick = () => deleteAdKeyword(k.id);
+          chip.appendChild(del);
+          box.appendChild(chip);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function saveAdSettings() {
+      try {
+        const enabled = document.getElementById("ad-enabled").checked;
+        await api("/api/ad-filter/settings", {
+          method: "POST",
+          body: JSON.stringify({
+            enabled,
+            filter_url_buttons: document.getElementById("ad-url-btn").checked,
+            min_duration: parseInt(document.getElementById("ad-min-dur").value || "0", 10) || 0,
+          }),
+        });
+        document.getElementById("filter-ads").checked = enabled;
+        showToast("已更新廣告過濾設定");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function addAdKeyword() {
+      const kw = document.getElementById("ad-new-keyword").value.trim();
+      if (!kw) return;
+      try {
+        await api("/api/ad-filter/keywords", {
+          method: "POST",
+          body: JSON.stringify({ keyword: kw }),
+        });
+        document.getElementById("ad-new-keyword").value = "";
+        showToast(`已新增排除詞「${kw}」`);
+        await loadAdFilter();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteAdKeyword(kwId) {
+      try {
+        await api(`/api/ad-filter/keywords/${kwId}`, { method: "DELETE" });
+        await loadAdFilter();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function joinTarget(target, btnEl = null) {
+      if (!target || !target.trim()) {
+        showToast("請輸入 @username 或邀請連結");
+        return;
+      }
+      if (btnEl) btnEl.disabled = true;
+      try {
+        const res = await api("/api/channels/join", {
+          method: "POST",
+          body: JSON.stringify({ target: target.trim() }),
+        });
+        showToast(res.message || "已加入");
+        if (btnEl) {
+          btnEl.outerHTML = '<span class="tag done">已加入</span>';
+        }
+        await loadDialogs();
+      } catch (err) {
+        showToast(err.message);
+        if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+    async function downloadByLink() {
+      const url = document.getElementById("direct-link-input").value.trim();
+      if (!url) {
+        showToast("請先貼上影片訊息連結");
+        return;
+      }
+      try {
+        const res = await api("/api/download/by-link", {
+          method: "POST",
+          body: JSON.stringify({ url, force: false }),
+        });
+        showToast(res.queued ? `已加入下載佇列（第 ${res.position} 順位）` : "已開始下載連結影片");
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function searchVideos() {
+      const source = document.getElementById("search-source").value;
+      const scopeVal = document.getElementById("search-scope").value;
+      const query = document.getElementById("video-query").value.trim();
+      const limit = parseInt(document.getElementById("video-search-limit").value || "80", 10);
+      const includeDocs = document.getElementById("search-include-docs").checked;
+      const minDur = parseInt(document.getElementById("filter-min-dur").value || "0", 10) || null;
+      const minMb = parseFloat(document.getElementById("filter-min-mb").value || "0") || null;
+      const hashtag = document.getElementById("filter-hashtag").value;
+      const sortBy = document.getElementById("filter-sort").value;
+      const onlyUndl = document.getElementById("filter-undownloaded").checked;
+      const filterAds = document.getElementById("filter-ads").checked;
+      const btn = document.getElementById("btn-search-videos");
+
+      let scope = "all";
+      let channelId = null;
+      if (scopeVal === "__favorites__") {
+        scope = "favorites";
+      } else if (scopeVal) {
+        scope = "channel";
+        channelId = parseInt(scopeVal, 10);
+      }
+
+      btn.disabled = true;
+      btn.textContent = "搜尋中...";
+      try {
+        const data = await api("/api/videos/search", {
+          method: "POST",
+          body: JSON.stringify({
+            channel_id: channelId,
+            scope,
+            source,
+            query,
+            limit,
+            include_docs: includeDocs,
+            min_duration: minDur,
+            min_size_mb: minMb,
+            hashtag,
+            only_undownloaded: onlyUndl,
+            sort_by: sortBy,
+            filter_ads: filterAds,
+          }),
+        });
+        searchedVideos = data.items || [];
+        selectedVideoKeys.clear();
+        renderSearchResults();
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "搜尋影片";
+      }
+    }
+
+    function renderSearchResults() {
+      const box = document.getElementById("search-results");
+      const summary = document.getElementById("search-summary");
+      summary.textContent = `共找到 ${searchedVideos.length} 支影片`;
+      updateSelectedButton();
+
+      if (searchedVideos.length === 0) {
+        box.innerHTML = '<div style="padding:20px;color:var(--muted);text-align:center">沒有找到符合條件的影片</div>';
+        return;
+      }
+
+      box.innerHTML = "";
+      for (const v of searchedVideos) {
+        const key = videoKey(v);
+        const row = document.createElement("div");
+        row.className = "video-row";
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.style.marginTop = "4px";
+        cb.disabled = v.noforwards;
+        cb.checked = selectedVideoKeys.has(key);
+        cb.onchange = () => {
+          if (cb.checked) selectedVideoKeys.add(key);
+          else selectedVideoKeys.delete(key);
+          updateSelectedButton();
+        };
+
+        const info = document.createElement("div");
+        info.className = "video-info";
+
+        const dur = formatDuration(v.duration);
+        const resStr = (v.width && v.height) ? `${v.width}×${v.height}` : "";
+        const statusTag = v.noforwards
+          ? '<span class="tag protected">禁止儲存</span>'
+          : (v.downloaded ? '<span class="tag done">已下載</span>' : '');
+        const dupTag = v.is_duplicate
+          ? '<span class="tag" style="background:rgba(245,158,11,0.2);color:#fcd34d">疑似重複</span>'
+          : '';
+        const tagsHtml = (v.hashtags || []).slice(0, 4)
+          .map(t => `<span class="tag">#${escapeHtml(t)}</span>`)
+          .join("");
+
+        info.innerHTML = `
+          <div class="video-title">${escapeHtml(v.title || v.filename)}</div>
+          ${v.caption ? `<div class="video-caption">${escapeHtml(v.caption)}</div>` : ""}
+          <div class="video-meta">
+            <span class="tag">${escapeHtml(v.channel_name)}</span>
+            <span>檔名：${escapeHtml(v.filename)}</span>
+            <span>${escapeHtml(v.date)}</span>
+            <span>${formatBytes(v.size)}</span>
+            ${dur ? `<span>時長 ${dur}</span>` : ""}
+            ${resStr ? `<span>${resStr}</span>` : ""}
+            ${tagsHtml}
+            ${dupTag}
+            ${statusTag}
+          </div>
+        `;
+
+        row.appendChild(cb);
+        row.appendChild(info);
+        box.appendChild(row);
+      }
+    }
+
+    function selectAllVideos(checked) {
+      selectedVideoKeys.clear();
+      if (checked) {
+        for (const v of searchedVideos) {
+          if (!v.noforwards) selectedVideoKeys.add(videoKey(v));
+        }
+      }
+      renderSearchResults();
+    }
+
+    async function downloadSelected() {
+      const items = [];
+      for (const v of searchedVideos) {
+        if (selectedVideoKeys.has(videoKey(v))) {
+          items.push({ channel_id: v.channel_id, message_id: v.message_id });
+        }
+      }
+      if (items.length === 0) return;
+
+      try {
+        await api("/api/download/selected", {
+          method: "POST",
+          body: JSON.stringify({
+            items,
+            force: document.getElementById("sel-force").checked,
+          }),
+        });
+        showToast(`已開始下載勾選的 ${items.length} 支影片`);
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function startDownload() {
+      if (!selectedChannel) return;
+      const mode = document.querySelector('input[name="dl-mode"]:checked').value;
+      const limit = mode === "limit" ? parseInt(document.getElementById("dl-limit").value || "10", 10) : null;
+      const force = document.getElementById("dl-force").checked;
+
+      try {
+        await api("/api/download/start", {
+          method: "POST",
+          body: JSON.stringify({
+            channel_id: selectedChannel.id,
+            limit,
+            force,
+          }),
+        });
+        showToast(`已開始下載「${selectedChannel.name}」`);
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function stopDownload() {
+      try {
+        await api("/api/download/stop", { method: "POST" });
+        showToast("已送出停止指令");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    let allDownloadFolders = [];
+    let selectedDownloadFiles = new Map(); // key -> { folder, filename }
+
+    function dlFileKey(folder, filename) {
+      return `${folder}::${filename}`;
+    }
+
+    function updateBatchButtons() {
+      const n = selectedDownloadFiles.size;
+      const moveBtn = document.getElementById("btn-batch-move");
+      const delBtn = document.getElementById("btn-batch-del");
+      moveBtn.textContent = `批次移動 (${n})`;
+      delBtn.textContent = `批次刪除 (${n})`;
+      moveBtn.disabled = n === 0;
+      delBtn.disabled = n === 0;
+    }
+
+    async function loadDownloads() {
+      try {
+        const data = await api("/api/downloads");
+        document.getElementById("downloads-root-label").textContent = `儲存路徑：${data.root}`;
+        allDownloadFolders = data.folders || [];
+        selectedDownloadFiles.clear();
+        renderDownloads();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderDownloads() {
+      const container = document.getElementById("downloads-container");
+      const filterQ = (document.getElementById("downloads-filter").value || "").trim().toLowerCase();
+      updateBatchButtons();
+
+      if (!allDownloadFolders || allDownloadFolders.length === 0) {
+        container.innerHTML = '<div style="color:var(--muted);font-size:0.9rem">目前尚無已下載的影片。</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      let shownFolders = 0;
+      for (const f of allDownloadFolders) {
+        const matchedFiles = filterQ
+          ? f.files.filter(file => file.name.toLowerCase().includes(filterQ) || f.folder.toLowerCase().includes(filterQ))
+          : f.files;
+
+        if (filterQ && matchedFiles.length === 0) continue;
+        shownFolders++;
+
+        const block = document.createElement("div");
+        block.className = "folder-block";
+
+        const head = document.createElement("div");
+        head.className = "folder-head";
+        head.innerHTML = `
+          <div>
+            <strong>${escapeHtml(f.folder)}</strong>
+            <span class="tag" style="margin-left:8px">${matchedFiles.length} 支影片 · ${formatBytes(f.total_size)}</span>
+          </div>
+        `;
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "row";
+
+        const btnClearHist = document.createElement("button");
+        btnClearHist.className = "secondary sm";
+        btnClearHist.textContent = "清除此頻道歷史";
+        btnClearHist.onclick = () => clearHistory(f.folder);
+
+        const btnOpen = document.createElement("button");
+        btnOpen.className = "secondary sm";
+        btnOpen.textContent = "開啟資料夾";
+        btnOpen.onclick = () => openFolder(f.folder);
+
+        btnGroup.appendChild(btnClearHist);
+        btnGroup.appendChild(btnOpen);
+        head.appendChild(btnGroup);
+
+        const body = document.createElement("div");
+        if (matchedFiles.length === 0) {
+          body.innerHTML = '<div style="padding:10px 14px;color:var(--muted);font-size:0.84rem">無影片檔案</div>';
+        } else {
+          const table = document.createElement("table");
+          table.className = "file-table";
+          table.innerHTML = "<thead><tr><th style='width:34px'></th><th>檔名</th><th>大小</th><th>時間</th><th>操作</th></tr></thead>";
+          const tbody = document.createElement("tbody");
+          for (const file of matchedFiles) {
+            const key = dlFileKey(f.folder, file.name);
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td></td>
+              <td>${escapeHtml(file.name)}</td>
+              <td>${formatBytes(file.size)}</td>
+              <td>${escapeHtml(file.mtime)}</td>
+              <td></td>
+            `;
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = selectedDownloadFiles.has(key);
+            cb.onchange = () => {
+              if (cb.checked) selectedDownloadFiles.set(key, { folder: f.folder, filename: file.name });
+              else selectedDownloadFiles.delete(key);
+              updateBatchButtons();
+            };
+            tr.firstElementChild.appendChild(cb);
+
+            const actWrap = document.createElement("div");
+            actWrap.className = "row";
+            actWrap.style.gap = "6px";
+
+            const playBtn = document.createElement("button");
+            playBtn.className = "secondary sm";
+            playBtn.textContent = "播放";
+            playBtn.onclick = () => previewVideo(f.folder, file.name);
+
+            const renameBtn = document.createElement("button");
+            renameBtn.className = "secondary sm";
+            renameBtn.textContent = "改名";
+            renameBtn.onclick = () => renameFile(f.folder, file.name);
+
+            const moveBtn = document.createElement("button");
+            moveBtn.className = "secondary sm";
+            moveBtn.textContent = "移動分類";
+            moveBtn.onclick = () => moveFile(f.folder, file.name);
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "danger sm";
+            delBtn.textContent = "刪除";
+            delBtn.onclick = () => deleteFile(f.folder, file.name);
+
+            actWrap.appendChild(playBtn);
+            actWrap.appendChild(renameBtn);
+            actWrap.appendChild(moveBtn);
+            actWrap.appendChild(delBtn);
+            tr.lastElementChild.appendChild(actWrap);
+            tbody.appendChild(tr);
+          }
+          table.appendChild(tbody);
+          body.appendChild(table);
+        }
+
+        block.appendChild(head);
+        block.appendChild(body);
+        container.appendChild(block);
+      }
+      if (shownFolders === 0) {
+        container.innerHTML = '<div style="color:var(--muted);font-size:0.9rem">找不到符合過濾條件的影片。</div>';
+      }
+    }
+
+    function selectAllDownloaded(checked) {
+      selectedDownloadFiles.clear();
+      if (checked) {
+        const filterQ = (document.getElementById("downloads-filter").value || "").trim().toLowerCase();
+        for (const f of allDownloadFolders) {
+          for (const file of f.files) {
+            if (filterQ && !file.name.toLowerCase().includes(filterQ) && !f.folder.toLowerCase().includes(filterQ)) continue;
+            selectedDownloadFiles.set(dlFileKey(f.folder, file.name), { folder: f.folder, filename: file.name });
+          }
+        }
+      }
+      renderDownloads();
+    }
+
+    async function batchMoveFiles() {
+      const files = Array.from(selectedDownloadFiles.values());
+      if (files.length === 0) return;
+      const target = await showPromptModal(`批次移動 ${files.length} 支影片到分類資料夾`, "");
+      if (!target || !target.trim()) return;
+      try {
+        const res = await api("/api/downloads/batch-move", {
+          method: "POST",
+          body: JSON.stringify({ files, target_folder: target.trim() }),
+        });
+        showToast(`已成功移動 ${res.moved} 支影片至「${target.trim()}」`);
+        await loadDownloads();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function batchDeleteFiles() {
+      const files = Array.from(selectedDownloadFiles.values());
+      if (files.length === 0) return;
+      const ok = await showConfirmModal("批次刪除影片", `確定要永久刪除勾選的 ${files.length} 支影片嗎？`);
+      if (!ok) return;
+      try {
+        const res = await api("/api/downloads/batch-delete", {
+          method: "POST",
+          body: JSON.stringify({ files }),
+        });
+        showToast(`已刪除 ${res.deleted} 支影片`);
+        await loadDownloads();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function toggleWatchlistPanel() {
+      document.getElementById("panel-watchlist").classList.toggle("hidden");
+    }
+
+    async function loadWatchlist() {
+      try {
+        const data = await api("/api/watchlist");
+        const rules = data.rules || [];
+        const hits = data.hits || [];
+        document.getElementById("watchlist-hit-count").textContent = String(hits.length);
+
+        const rBox = document.getElementById("wl-rules-list");
+        if (rules.length === 0) {
+          rBox.innerHTML = '<span style="font-size:0.82rem;color:var(--muted)">尚未設定關注關鍵字</span>';
+        } else {
+          rBox.innerHTML = "";
+          for (const r of rules) {
+            const chip = document.createElement("span");
+            chip.className = "badge";
+            const durTxt = r.min_duration > 0 ? ` (≥${r.min_duration}s)` : "";
+            chip.innerHTML = `<span>${escapeHtml(r.keyword)}${durTxt}</span>`;
+            const del = document.createElement("button");
+            del.className = "danger sm";
+            del.style.padding = "1px 6px";
+            del.textContent = "×";
+            del.onclick = () => deleteWatchlistRule(r.id);
+            chip.appendChild(del);
+            rBox.appendChild(chip);
+          }
+        }
+
+        const hBox = document.getElementById("wl-hits-list");
+        if (hits.length === 0) {
+          hBox.innerHTML = '<div style="padding:12px;color:var(--muted);text-align:center;font-size:0.84rem">目前沒有新的待確認影片通知</div>';
+        } else {
+          hBox.innerHTML = "";
+          for (const h of hits) {
+            const row = document.createElement("div");
+            row.className = "video-row";
+            row.innerHTML = `
+              <div class="video-info">
+                <div class="video-title">${escapeHtml(h.title || h.filename)}</div>
+                <div class="video-meta">
+                  <span class="tag">${escapeHtml(h.channel_name)}</span>
+                  <span class="tag" style="background:rgba(56,189,248,0.18);color:var(--primary)">命中：${escapeHtml(h.matched_keyword)}</span>
+                  <span>${escapeHtml(h.date_str)}</span>
+                  <span>${formatBytes(h.size)}</span>
+                </div>
+              </div>
+            `;
+            const btns = document.createElement("div");
+            btns.className = "row";
+            btns.style.gap = "6px";
+            const dlBtn = document.createElement("button");
+            dlBtn.className = "sm";
+            dlBtn.textContent = "下載";
+            dlBtn.onclick = () => downloadWatchlistHit(h.channel_id, h.message_id);
+            const igBtn = document.createElement("button");
+            igBtn.className = "secondary sm";
+            igBtn.textContent = "忽略";
+            igBtn.onclick = () => dismissWatchlistHit(h.channel_id, h.message_id);
+            btns.appendChild(dlBtn);
+            btns.appendChild(igBtn);
+            row.appendChild(btns);
+            hBox.appendChild(row);
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function addWatchlistRule() {
+      const keyword = document.getElementById("wl-keyword").value.trim();
+      const minDur = parseInt(document.getElementById("wl-min-dur").value || "0", 10) || 0;
+      if (!keyword) return;
+      try {
+        await api("/api/watchlist/rules", {
+          method: "POST",
+          body: JSON.stringify({ keyword, min_duration: minDur }),
+        });
+        document.getElementById("wl-keyword").value = "";
+        showToast("已新增關注關鍵字");
+        await loadWatchlist();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteWatchlistRule(ruleId) {
+      try {
+        await api(`/api/watchlist/rules/${ruleId}`, { method: "DELETE" });
+        await loadWatchlist();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function checkWatchlistNow() {
+      try {
+        showToast("正在檢查常用頻道新影片...");
+        const res = await api("/api/watchlist/check", { method: "POST" });
+        showToast(`檢查完成：新增 ${res.new_hits} 筆通知，共 ${res.total_hits} 筆待確認`);
+        await loadWatchlist();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function downloadWatchlistHit(channelId, messageId) {
+      try {
+        await api("/api/download/selected", {
+          method: "POST",
+          body: JSON.stringify({ items: [{ channel_id: channelId, message_id: messageId }], force: false }),
+        });
+        await api("/api/watchlist/dismiss", {
+          method: "POST",
+          body: JSON.stringify({ channel_id: channelId, message_id: messageId }),
+        });
+        showToast("已加入下載佇列");
+        await loadWatchlist();
+        await refreshStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function dismissWatchlistHit(channelId, messageId) {
+      try {
+        await api("/api/watchlist/dismiss", {
+          method: "POST",
+          body: JSON.stringify({ channel_id: channelId, message_id: messageId }),
+        });
+        await loadWatchlist();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function clearWatchlistHits() {
+      try {
+        await api("/api/watchlist/clear", { method: "POST" });
+        showToast("已全部標記已讀");
+        await loadWatchlist();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById("search-scope").value = "";
+      document.getElementById("video-query").value = "";
+      document.getElementById("filter-hashtag").value = "";
+      document.getElementById("filter-min-dur").value = "";
+      document.getElementById("filter-min-mb").value = "";
+      document.getElementById("filter-sort").value = "date_desc";
+      document.getElementById("filter-undownloaded").checked = false;
+      searchedVideos = [];
+      selectedVideoKeys.clear();
+      document.getElementById("search-summary").textContent = "尚未搜尋";
+      document.getElementById("search-results").innerHTML =
+        '<div style="padding:20px;color:var(--muted);text-align:center">輸入關鍵字或選擇頻道後點擊「搜尋影片」</div>';
+      updateSelectedButton();
+      showToast("已清空搜尋條件與結果");
+    }
+
+    async function clearLogs() {
+      try {
+        await api("/api/logs/clear", { method: "POST" });
+        document.getElementById("log-box").textContent = "等待操作...";
+        showToast("已清空執行日誌");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function clearHistory(folder) {
+      const msg = folder
+        ? `確定要清除「${folder}」的下載歷史紀錄嗎？（不會刪除已下載的影片檔案，僅清除去重紀錄）`
+        : "確定要清除全部頻道的下載歷史紀錄嗎？（不會刪除已下載的影片檔案，僅清除去重紀錄）";
+      const ok = await showConfirmModal("清除下載歷史", msg);
+      if (!ok) return;
+      try {
+        const res = await api("/api/history/clear", {
+          method: "POST",
+          body: JSON.stringify({ folder }),
+        });
+        showToast(`已清除 ${res.cleared} 個頻道的下載歷史紀錄`);
+        await loadDialogs();
+        if (searchedVideos.length > 0 && !folder) {
+          for (const v of searchedVideos) v.downloaded = false;
+          renderSearchResults();
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function openFolder(folder) {
+      try {
+        await api("/api/downloads/open-folder", {
+          method: "POST",
+          body: JSON.stringify({ folder }),
+        });
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function previewVideo(folder, filename) {
+      const modal = document.getElementById("video-modal");
+      const player = document.getElementById("modal-video-player");
+      document.getElementById("modal-video-title").textContent = `${folder} / ${filename}`;
+      player.src = `/api/downloads/stream?folder=${encodeURIComponent(folder)}&filename=${encodeURIComponent(filename)}`;
+      modal.classList.remove("hidden");
+    }
+
+    function closeVideoModal() {
+      const modal = document.getElementById("video-modal");
+      const player = document.getElementById("modal-video-player");
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      modal.classList.add("hidden");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeVideoModal();
+    });
+
+    async function renameFile(folder, filename) {
+      const newName = await showPromptModal("請輸入新的檔名（可省略副檔名）", filename);
+      if (!newName || !newName.trim() || newName.trim() === filename) return;
+      try {
+        await api("/api/downloads/rename", {
+          method: "POST",
+          body: JSON.stringify({ folder, filename, new_name: newName.trim() }),
+        });
+        showToast("已重新命名");
+        await loadDownloads();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function moveFile(folder, filename) {
+      const target = await showPromptModal("請輸入要移動到的分類資料夾名稱（例如：程式教學 或 頻道名稱/精選）", "");
+      if (!target || !target.trim()) return;
+      try {
+        await api("/api/downloads/move", {
+          method: "POST",
+          body: JSON.stringify({ folder, filename, target_folder: target.trim() }),
+        });
+        showToast(`已移動至「${target.trim()}」`);
+        await loadDownloads();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function deleteFile(folder, filename) {
+      const ok = await showConfirmModal("刪除檔案", `確定要刪除「${filename}」嗎？`);
+      if (!ok) return;
+      try {
+        await api("/api/downloads/delete-file", {
+          method: "POST",
+          body: JSON.stringify({ folder, filename }),
+        });
+        showToast("檔案已刪除");
+        await loadDownloads();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    refreshStatus();
+    loadDownloads();
+    setInterval(refreshStatus, 1000);
+  </script>
+</body>
+</html>
